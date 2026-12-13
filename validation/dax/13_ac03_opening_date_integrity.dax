@@ -1,0 +1,14 @@
+// Recorded query logic (conversation; formatting may differ).
+// Expected on December 12 PoC snapshot: Zero rows.
+// Read-only. Run as model owner in DAX Query View.
+
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(fact_incident,
+        // Check nonblank keys against the active relationship.
+        NOT ISBLANK(fact_incident[opened_date_key]) &&
+        ISBLANK(RELATED(dim_date[date]))
+    ),
+    "Incident", fact_incident[number],
+    "Opened Date FK", fact_incident[opened_date_key]
+)

@@ -1,0 +1,13 @@
+// Recorded query logic (conversation; formatting may differ).
+// Expected on December 12 PoC snapshot: 67 / 40 / 67 / 1789.62 / 76.47; timestamp changes with refresh.
+// Read-only. Run as model owner in DAX Query View.
+
+EVALUATE
+ROW(
+    "Total Incidents", COUNTROWS(fact_incident),
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "MTTR Hours", ROUND([MTTR (hours)], 2),
+    "SLA Breach Pct", ROUND([SLA Breach %] * 100, 2),
+    "Data As Of ET", [Data As Of (ET)]
+)

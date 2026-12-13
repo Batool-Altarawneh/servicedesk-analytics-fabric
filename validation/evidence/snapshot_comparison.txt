@@ -1,0 +1,21 @@
+Evidence source: user-provided Fabric output transcribed from chat; not a native Fabric log export.
+
+============================================================
+SOURCE SNAPSHOT COMPARISON
+============================================================
+Previous snapshot records: 67
+Refreshed snapshot records: 67
+Inserted incidents:         0
+Missing incidents:          0
+Updated incidents:          0
+Unchanged incidents:        67
+
+Attribute-level change counts:
+[Fabric table display omitted; the complete 12-column widget was not reproduced in the pasted output.]
+
+============================================================
+No differences detected between the two snapshots.
+All extracted source attributes remain unchanged.
+Snapshot reconciliation: PASS
+No Delta tables were overwritten.
+============================================================

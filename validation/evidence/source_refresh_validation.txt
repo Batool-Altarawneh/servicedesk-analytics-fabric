@@ -1,0 +1,31 @@
+Evidence source: user-provided Fabric output transcribed from chat; not a native Fabric log export.
+
+============================================================
+REFRESHED PAGINATION PROFILE
+============================================================
++----------------+-----+
+|records_per_page|count|
++----------------+-----+
+|              10|    6|
+|               7|    1|
+|               0|    1|
++----------------+-----+
+
+============================================================
+REFRESHED SOURCE VALIDATION
+============================================================
+Previous incident count: 67
+Current source count:    67
+Extracted incidents:     67
+Distinct incident IDs:   67
+Duplicate records:       0
+Invalid incident IDs:    0
+API response pages:      8
+Net incident count change: 0
+
+AC-01 Completeness: PASS
+Primary key integrity: PASS
+AC-02 Pagination: PASS
+
+Refreshed source validation completed.
+No Delta tables were overwritten.

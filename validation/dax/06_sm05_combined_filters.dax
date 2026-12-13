@@ -1,0 +1,91 @@
+// Reconstructed reference query; original session source unavailable. Re-run before treating as verified.
+// Expected on December 12 PoC snapshot: CF01 0/0/blank/blank; CF02 3/0/2093.11/100; CF03 7/2/blank/blank; CF04 2/0/blank/blank; CF05 0/1/30.39/0 (open/created/MTTR/SLA).
+// Read-only. Run as model owner in DAX Query View.
+
+DEFINE
+    MEASURE fact_incident[Test Resolved] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_resolved] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+    MEASURE fact_incident[Test Eligible] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_sla_eligible] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+    MEASURE fact_incident[Test Breached] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_sla_breached] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+EVALUATE
+UNION(
+    CALCULATETABLE(
+        ROW("Test ID", "CF-01", "Team", "Network", "Priority", 3, "Start Date Key", 20260601, "End Date Key", 20260630,
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "Resolved Incidents", [Test Resolved],
+    "MTTR Hours", IF(ISBLANK([MTTR (hours)]), BLANK(), ROUND([MTTR (hours)], 2)),
+    "SLA Eligible", [Test Eligible],
+    "SLA Breached", [Test Breached],
+    "SLA Breach Pct", IF(ISBLANK([SLA Breach %]), BLANK(), ROUND([SLA Breach %] * 100, 2)),
+    "Data As Of ET", [Data As Of (ET)]),
+        TREATAS({"Network"}, dim_team[team_name]),
+        TREATAS({3}, dim_priority[priority_key]),
+        FILTER(ALL(dim_date), dim_date[date_key] >= 20260601 && dim_date[date_key] <= 20260630)
+    ),
+    CALCULATETABLE(
+        ROW("Test ID", "CF-02", "Team", "Service Desk", "Priority", 1, "Start Date Key", 20260601, "End Date Key", 20260630,
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "Resolved Incidents", [Test Resolved],
+    "MTTR Hours", IF(ISBLANK([MTTR (hours)]), BLANK(), ROUND([MTTR (hours)], 2)),
+    "SLA Eligible", [Test Eligible],
+    "SLA Breached", [Test Breached],
+    "SLA Breach Pct", IF(ISBLANK([SLA Breach %]), BLANK(), ROUND([SLA Breach %] * 100, 2)),
+    "Data As Of ET", [Data As Of (ET)]),
+        TREATAS({"Service Desk"}, dim_team[team_name]),
+        TREATAS({1}, dim_priority[priority_key]),
+        FILTER(ALL(dim_date), dim_date[date_key] >= 20260601 && dim_date[date_key] <= 20260630)
+    ),
+    CALCULATETABLE(
+        ROW("Test ID", "CF-03", "Team", "Unassigned", "Priority", 5, "Start Date Key", 20260301, "End Date Key", 20260331,
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "Resolved Incidents", [Test Resolved],
+    "MTTR Hours", IF(ISBLANK([MTTR (hours)]), BLANK(), ROUND([MTTR (hours)], 2)),
+    "SLA Eligible", [Test Eligible],
+    "SLA Breached", [Test Breached],
+    "SLA Breach Pct", IF(ISBLANK([SLA Breach %]), BLANK(), ROUND([SLA Breach %] * 100, 2)),
+    "Data As Of ET", [Data As Of (ET)]),
+        TREATAS({"Unassigned"}, dim_team[team_name]),
+        TREATAS({5}, dim_priority[priority_key]),
+        FILTER(ALL(dim_date), dim_date[date_key] >= 20260301 && dim_date[date_key] <= 20260331)
+    ),
+    CALCULATETABLE(
+        ROW("Test ID", "CF-04", "Team", "Hardware", "Priority", 1, "Start Date Key", 20261201, "End Date Key", 20261231,
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "Resolved Incidents", [Test Resolved],
+    "MTTR Hours", IF(ISBLANK([MTTR (hours)]), BLANK(), ROUND([MTTR (hours)], 2)),
+    "SLA Eligible", [Test Eligible],
+    "SLA Breached", [Test Breached],
+    "SLA Breach Pct", IF(ISBLANK([SLA Breach %]), BLANK(), ROUND([SLA Breach %] * 100, 2)),
+    "Data As Of ET", [Data As Of (ET)]),
+        TREATAS({"Hardware"}, dim_team[team_name]),
+        TREATAS({1}, dim_priority[priority_key]),
+        FILTER(ALL(dim_date), dim_date[date_key] >= 20261201 && dim_date[date_key] <= 20261231)
+    ),
+    CALCULATETABLE(
+        ROW("Test ID", "CF-05", "Team", "Network", "Priority", 3, "Start Date Key", 0, "End Date Key", 0,
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "Resolved Incidents", [Test Resolved],
+    "MTTR Hours", IF(ISBLANK([MTTR (hours)]), BLANK(), ROUND([MTTR (hours)], 2)),
+    "SLA Eligible", [Test Eligible],
+    "SLA Breached", [Test Breached],
+    "SLA Breach Pct", IF(ISBLANK([SLA Breach %]), BLANK(), ROUND([SLA Breach %] * 100, 2)),
+    "Data As Of ET", [Data As Of (ET)]),
+        TREATAS({"Network"}, dim_team[team_name]),
+        TREATAS({3}, dim_priority[priority_key]),
+        FILTER(ALL(dim_date), TRUE())
+    )
+)
+ORDER BY [Test ID]

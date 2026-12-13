@@ -1,0 +1,53 @@
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Local environment and credential files
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+*.pem
+*.key
+*.pfx
+
+# Private ServiceNow source data
+incident.json
+incident_count.json
+**/raw/
+
+# Private Power BI and archive files
+*.pbix
+*.pbit
+*.zip
+*.bak
+
+# Power BI local cache
+**/.pbi/
+
+# Temporary security sanitization scripts
+clean_notebooks.py
+sanitize_emails.py
+scan_environment_ids.py
+sanitize_environment.py
+inspect_report.py
+extract_public_report.py
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.log
+~$*

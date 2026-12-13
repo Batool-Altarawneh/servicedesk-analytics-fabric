@@ -1,0 +1,21 @@
+\=================================================================\
+RPT-01: FINAL REPORT KPI VALIDATION\
+\=================================================================\
+Reporting period      : 2026-01-01 to 2026-12-12\
+Team filter           : All\
+Priority filter       : All\
+\-----------------------------------------------------------------\
+Total fact records    : 67\
+Open incidents        : 40\
+Incidents created     : 47\
+Resolved incidents    : 23\
+MTTR hours            : 2099.5\
+SLA eligible incidents: 13\
+SLA breached incidents: 13\
+SLA breach percentage : 100.0\
+\=================================================================
+`================================================================= 
+
+FINAL VALIDATION SUMMARY
+ =================================================================
+ Total KPI checks: 4 Passed checks   : 4 Failed checks   : 0 RPT-01: PASS `

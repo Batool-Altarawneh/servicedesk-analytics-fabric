@@ -1,0 +1,17 @@
+relationship 9b93b092-c8d7-af3d-144f-a46af4c48947
+	fromColumn: fact_incident.team_key
+	toColumn: dim_team.team_key
+
+relationship 8725fb13-da12-519e-65ec-d24fc1c72431
+	fromColumn: fact_incident.priority_key
+	toColumn: dim_priority.priority_key
+
+relationship 1cf0d320-d340-417d-0ec5-b14d93f40747
+	fromColumn: fact_incident.opened_date_key
+	toColumn: dim_date.date_key
+
+relationship 08d5e252-ba20-7533-aef2-30738e09f69c
+	isActive: false
+	fromColumn: fact_incident.resolved_date_key
+	toColumn: dim_date.date_key
+

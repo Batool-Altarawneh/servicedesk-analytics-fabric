@@ -1,0 +1,31 @@
+// Reconstructed reference query; original session source unavailable. Re-run before treating as verified.
+// Expected on December 12 PoC snapshot: P1–P5 totals 27,4,12,5,19; open 17,4,7,3,9; SLA 100,blank,20,100,blank. Possible extra blank row.
+// Read-only. Run as model owner in DAX Query View.
+
+DEFINE
+    MEASURE fact_incident[Test Resolved] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_resolved] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+    MEASURE fact_incident[Test Eligible] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_sla_eligible] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+    MEASURE fact_incident[Test Breached] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_sla_breached] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+EVALUATE
+SUMMARIZECOLUMNS(
+    dim_priority[priority_key], dim_priority[priority_name], dim_priority[sla_target_hours],
+    "Total Incidents", COALESCE(COUNTROWS(fact_incident),0),
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "Resolved Incidents", [Test Resolved],
+    "MTTR Hours", IF(ISBLANK([MTTR (hours)]), BLANK(), ROUND([MTTR (hours)], 2)),
+    "SLA Eligible", [Test Eligible],
+    "SLA Breached", [Test Breached],
+    "SLA Breach Pct", IF(ISBLANK([SLA Breach %]), BLANK(), ROUND([SLA Breach %] * 100, 2)),
+    "Data As Of ET", [Data As Of (ET)]
+)
+ORDER BY dim_priority[priority_key]

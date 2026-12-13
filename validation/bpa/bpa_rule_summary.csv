@@ -1,0 +1,15 @@
+Category,Rule Name,Severity Label,Finding Count
+Formatting,First letter of objects must be capitalized,Info,49
+Formatting,Whole numbers should be formatted with thousands separators and no decimals,Warning,6
+Formatting,Mark primary keys,Info,2
+Formatting,Percentages should be formatted with thousands separators and 1 decimal,Warning,1
+Formatting,Provide format string for 'Date' columns,Warning,1
+Formatting,Provide format string for measures,Info,1
+Formatting,Relationship columns should be of integer data type,Warning,1
+Maintenance,Visible objects with no description,Info,19
+Maintenance,Ensure tables have relationships,Warning,1
+Maintenance,Remove unnecessary measures,Warning,1
+Performance,Ensure Direct Lake source tables are V-Ordered,Warning,5
+Performance,Do not use floating point data types,Warning,3
+Performance,Check if dynamic row level security (RLS) is necessary,Info,2
+Performance,Limit row level security (RLS) logic,Warning,2

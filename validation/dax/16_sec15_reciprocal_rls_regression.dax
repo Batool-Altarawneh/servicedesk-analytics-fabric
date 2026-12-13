@@ -1,0 +1,96 @@
+
+// ============================================================
+// SEC-15: RECIPROCAL RLS REGRESSION VALIDATION
+// ============================================================
+// Purpose:
+//   1. Verify that the semantic model reads the updated
+//      security mapping table.
+//   2. Confirm that both authorized teams are present.
+//   3. Confirm that the unmapped user remains excluded.
+//   4. Verify that business KPIs remain unchanged.
+//
+// Execution context:
+//   Workspace administrator / model owner.
+//
+// This query is read-only and does not modify the model.
+// ============================================================
+
+EVALUATE
+ROW(
+
+    // Verify the incident population.
+    "Fact Rows",
+        COUNTROWS(fact_incident),
+
+    // Verify dimension table populations.
+    "Date Dimension Rows",
+        COUNTROWS(dim_date),
+
+    "Team Dimension Rows",
+        COUNTROWS(dim_team),
+
+    "Priority Dimension Rows",
+        COUNTROWS(dim_priority),
+
+    // Verify the updated security mapping population.
+    "Security Mapping Rows",
+        COUNTROWS(security_team_map),
+
+    // Verify the Network authorization mapping.
+    "Network Mappings",
+        COALESCE(
+            COUNTROWS(
+                FILTER(
+                    security_team_map,
+                    security_team_map[team_name] = "Network"
+                )
+            ),
+            0
+        ),
+
+    // Verify the Software authorization mapping.
+    "Software Mappings",
+        COALESCE(
+            COUNTROWS(
+                FILTER(
+                    security_team_map,
+                    security_team_map[team_name] = "Software"
+                )
+            ),
+            0
+        ),
+
+    // Confirm that the default-deny user remains unmapped.
+    "Unmapped User Assignments",
+        COALESCE(
+            COUNTROWS(
+                FILTER(
+                    security_team_map,
+                    security_team_map[user_email]
+                        = "teamlead.unmapped@example.com"
+                )
+            ),
+            0
+        ),
+
+    // Revalidate all business KPIs.
+    "Open Incidents",
+        [Open Incidents],
+
+    "Incidents Created",
+        [Incidents Created],
+
+    "MTTR Hours",
+        ROUND([MTTR (hours)], 2),
+
+    "SLA Breach Pct",
+        ROUND([SLA Breach %] * 100, 2),
+
+    // Validate the diagnostic measure.
+    "Visible Security Mappings",
+        [Visible Security Mappings],
+
+    // Verify the current processing timestamp.
+    "Data As Of ET",
+        [Data As Of (ET)]
+)

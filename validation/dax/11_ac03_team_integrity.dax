@@ -1,0 +1,13 @@
+// Recorded query logic (conversation; formatting may differ).
+// Expected on December 12 PoC snapshot: Zero rows.
+// Read-only. Run as model owner in DAX Query View.
+
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(fact_incident,
+        // Check the related dimension attribute for every incident.
+        ISBLANK(RELATED(dim_team[team_name]))
+    ),
+    "Incident", fact_incident[number],
+    "FK", fact_incident[team_key]
+)

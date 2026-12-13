@@ -1,0 +1,17 @@
+// Recorded query logic (conversation; formatting may differ).
+// Expected on December 12 PoC snapshot: 67,4141,7,5,1,40,67,1789.62,76.47,2026-12-12 06:03 ET. Date/mapping counts and timestamp can change.
+// Read-only. Run as model owner in DAX Query View.
+
+EVALUATE
+ROW(
+    "Fact Rows", COUNTROWS(fact_incident),
+    "Date Dimension Rows", COUNTROWS(dim_date),
+    "Team Dimension Rows", COUNTROWS(dim_team),
+    "Priority Dimension Rows", COUNTROWS(dim_priority),
+    "Security Mapping Rows", COUNTROWS(security_team_map),
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "MTTR Hours", ROUND([MTTR (hours)], 2),
+    "SLA Breach Pct", ROUND([SLA Breach %] * 100, 2),
+    "Data As Of ET", [Data As Of (ET)]
+)

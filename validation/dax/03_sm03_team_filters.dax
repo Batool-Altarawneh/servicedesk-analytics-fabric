@@ -1,0 +1,31 @@
+// Reconstructed reference query; original session source unavailable. Re-run before treating as verified.
+// Expected on December 12 PoC snapshot: Seven physical teams; Network 6 total, 3 open, 1359.23 MTTR, 0% SLA; possible extra blank member with zero incidents.
+// Read-only. Run as model owner in DAX Query View.
+
+DEFINE
+    MEASURE fact_incident[Test Resolved] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_resolved] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+    MEASURE fact_incident[Test Eligible] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_sla_eligible] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+    MEASURE fact_incident[Test Breached] =
+        COALESCE(CALCULATE(COUNTROWS(fact_incident),
+            fact_incident[is_sla_breached] = TRUE(),
+            USERELATIONSHIP(fact_incident[resolved_date_key], dim_date[date_key])), 0)
+EVALUATE
+SUMMARIZECOLUMNS(
+    dim_team[team_name],
+    "Total Incidents", COALESCE(COUNTROWS(fact_incident),0),
+    "Open Incidents", [Open Incidents],
+    "Incidents Created", [Incidents Created],
+    "Resolved Incidents", [Test Resolved],
+    "MTTR Hours", IF(ISBLANK([MTTR (hours)]), BLANK(), ROUND([MTTR (hours)], 2)),
+    "SLA Eligible", [Test Eligible],
+    "SLA Breached", [Test Breached],
+    "SLA Breach Pct", IF(ISBLANK([SLA Breach %]), BLANK(), ROUND([SLA Breach %] * 100, 2)),
+    "Data As Of ET", [Data As Of (ET)]
+)
+ORDER BY dim_team[team_name]

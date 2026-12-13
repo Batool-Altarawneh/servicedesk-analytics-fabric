@@ -1,0 +1,7 @@
+table_name,version_before_failure,version_after_failure,expected_recovery_version_found,recovery_commit_utc,recovery_operation,latest_version,history_status
+bronze_incident,4,4,5,2026-12-04 15:06:02,CREATE OR REPLACE TABLE AS SELECT,10,FOUND
+dim_date,4,4,5,2026-12-04 15:06:16,CREATE OR REPLACE TABLE AS SELECT,10,FOUND
+dim_priority,4,4,5,2026-12-04 15:06:06,CREATE OR REPLACE TABLE AS SELECT,10,FOUND
+dim_team,4,4,5,2026-12-04 15:06:12,CREATE OR REPLACE TABLE AS SELECT,10,FOUND
+fact_incident,4,4,5,2026-12-04 15:06:19,CREATE OR REPLACE TABLE AS SELECT,10,FOUND
+security_team_map,4,4,5,2026-12-04 15:06:22,CREATE OR REPLACE TABLE AS SELECT,10,FOUND

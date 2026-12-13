@@ -1,0 +1,50 @@
+table dim_priority
+	lineageTag: 2809012d-d7e7-4a84-9e1e-266064d9e83e
+	sourceLineageTag: [dbo].[dim_priority]
+
+	column priority_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a487c4ea-26cc-4d9a-8385-29c2900603e5
+		sourceLineageTag: priority_key
+		summarizeBy: none
+		sourceColumn: priority_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority_name
+		dataType: string
+		lineageTag: e5428b30-7851-4bed-bc07-983b9d8d29f3
+		sourceLineageTag: priority_name
+		summarizeBy: none
+		sourceColumn: priority_name
+		sortByColumn: priority_key
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column sla_target_hours
+		dataType: double
+		isHidden
+		lineageTag: 068c792d-d189-4133-9899-fe10e7bb73f7
+		sourceLineageTag: sla_target_hours
+		summarizeBy: none
+		sourceColumn: sla_target_hours
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_priority = entity
+		mode: directLake
+		source
+			entityName: dim_priority
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_servicedesk'
+

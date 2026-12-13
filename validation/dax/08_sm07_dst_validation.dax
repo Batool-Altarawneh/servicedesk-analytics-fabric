@@ -1,0 +1,26 @@
+// Reconstructed reference query; original session source unavailable. Re-run before treating as verified.
+// Expected on December 12 PoC snapshot: Six PASS results; offsets -5,-4,-5,-4,-4,-5.
+// Read-only. Run as model owner in DAX Query View.
+
+// Synthetic test of modern Eastern Time DST conversion logic.
+// This tests the reconstructed algorithm, not the saved measure itself.
+EVALUATE
+VAR Cases = UNION(
+    ROW("Test ID","TZ-01","Scenario","Winter","UTC Timestamp",DATE(2026,12,11)+TIME(11,1,0),"Expected ET","2026-12-11 06:01"),
+    ROW("Test ID","TZ-02","Scenario","Summer","UTC Timestamp",DATE(2026,7,15)+TIME(11,0,0),"Expected ET","2026-07-15 07:00"),
+    ROW("Test ID","TZ-03","Scenario","Before DST start","UTC Timestamp",DATE(2026,3,8)+TIME(6,59,0),"Expected ET","2026-03-08 01:59"),
+    ROW("Test ID","TZ-04","Scenario","At DST start","UTC Timestamp",DATE(2026,3,8)+TIME(7,0,0),"Expected ET","2026-03-08 03:00"),
+    ROW("Test ID","TZ-05","Scenario","Before DST end","UTC Timestamp",DATE(2026,11,1)+TIME(5,59,0),"Expected ET","2026-11-01 01:59"),
+    ROW("Test ID","TZ-06","Scenario","At DST end","UTC Timestamp",DATE(2026,11,1)+TIME(6,0,0),"Expected ET","2026-11-01 01:00")
+)
+VAR Offsets = ADDCOLUMNS(Cases,"UTC Offset",
+    VAR U = [UTC Timestamp]
+    VAR Y = YEAR(U)
+    VAR M = DATE(Y,3,1)
+    VAR N = DATE(Y,11,1)
+    VAR StartUTC = M + MOD(1-WEEKDAY(M,1),7)+7+TIME(7,0,0)
+    VAR EndUTC = N + MOD(1-WEEKDAY(N,1),7)+TIME(6,0,0)
+    RETURN IF(U>=StartUTC && U<EndUTC,-4,-5))
+VAR Converted = ADDCOLUMNS(Offsets,"Actual ET",FORMAT([UTC Timestamp]+[UTC Offset]/24,"yyyy-mm-dd hh:nn"))
+RETURN ADDCOLUMNS(Converted,"Status",IF([Actual ET]=[Expected ET],"PASS","FAIL"))
+ORDER BY [Test ID]

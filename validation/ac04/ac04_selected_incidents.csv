@@ -1,0 +1,11 @@
+test_case,number,sys_id,team_name,priority_key,state_name,opened_at_utc,resolved_at_utc,closed_at_utc,is_open,is_resolved,resolution_hours,sla_target_hours,is_sla_eligible,is_sla_breached,dq_suspect_resolution,dq_open_with_close_date
+TC-01: Resolved P5 - excluded from SLA,INC0000012,46c88ac1a9fe1981014de1c831fbcf6d,Database,5,Closed,2026-02-25 23:07:00,2026-06-12 19:56:12,2026-03-20 23:12:02,false,true,2564.82,,false,,true,false
+TC-02: Suspect resolution timestamp,INC0000004,9d3c1197c611228701cd1d94bc32d76d,Service Desk,1,Closed,2026-03-19 22:49:22,2026-06-12 20:16:24,2026-03-21 00:40:24,false,true,2037.4505555555556,4.0,true,true,true,false
+TC-03: Unassigned incident,INC0000007,8d6353eac0a8016400d8a125ca14fc1f,Unassigned,1,On Hold,2015-08-12 23:08:24,,,true,false,,4.0,false,,false,false
+TC-04: Open incident with closure timestamp,INC0000015,46e2fee9a9fe19810049b49dee0daf58,Software,1,In Progress,2026-02-26 23:38:46,,2026-03-03 23:39:10,true,false,,4.0,false,,false,true
+TC-05: On Hold - included in Open Incidents,INC0000002,9d385017c611228701d22104cc95c371,Network,1,On Hold,2026-03-06 23:07:12,,,true,false,,4.0,false,,false,false
+TC-06: Resolved P1 without detected timestamp anomaly,INC0000005,e8e875b0c0a80164009dc852b4d677d5,Hardware,1,Closed,2026-03-08 23:06:52,2026-06-05 23:14:18,2026-06-13 10:57:12,false,true,2136.123888888889,4.0,true,true,false,false
+TC-07: Resolved P3 or P4,INC0000010,46b9490da9fe1981003c938dab89bda3,Database,4,Closed,2026-03-13 22:53:02,2026-06-12 19:56:12,2026-03-18 22:54:55,false,true,2181.052777777778,120.0,true,true,true,false
+TC-08: New incident,INC0000039,471bfbc7a9fe198101e77a3e10e5d47f,Network,5,New,2026-03-15 00:41:01,,,true,false,,,false,,false,false
+TC-09: Resolved within SLA,INC0000060,1c741bd70b2322007518478d83673af3,Network,3,Closed,2016-12-12 15:19:57,2016-12-13 21:43:14,2016-12-14 02:46:44,false,true,30.388055555555557,72.0,true,false,false,false
+TC-10: SLA-breached incident,INC0000001,9c573169c611228700193229fff72400,Service Desk,1,Closed,2026-03-12 23:09:51,2026-06-12 19:56:12,2026-03-13 23:10:06,false,true,2204.7725,4.0,true,true,true,false

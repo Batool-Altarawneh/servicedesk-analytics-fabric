@@ -1,0 +1,532 @@
+table fact_incident
+	lineageTag: 34855868-49ba-4db5-85c8-9a374fc22bad
+	sourceLineageTag: [dbo].[fact_incident]
+
+	/// Counts currently open incidents with a valid opening timestamp, including New, In Progress, and On Hold states. Ignores calendar filters while respecting team and priority filters.
+	measure 'Open Incidents' =
+			
+			COALESCE(
+			    CALCULATE(
+			        COUNTROWS(fact_incident),
+			        fact_incident[is_open] = TRUE(),
+			        REMOVEFILTERS(dim_date)
+			    ),
+			    0
+			)
+		formatString: 0
+		displayFolder: KPIs
+		lineageTag: ed1ade70-345b-4a46-83bd-daf1d6952962
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = Description
+
+	/// Counts incidents with a valid opening timestamp within the selected reporting period, regardless of their current state. Uses the opening date and respects date, team, and priority filters.
+	measure 'Incidents Created' =
+			
+			COALESCE(
+			    CALCULATE(
+			        COUNTROWS(fact_incident),
+			        fact_incident[is_kpi_eligible] = TRUE()
+			    ),
+			    0
+			)
+		formatString: 0
+		displayFolder: KPIs
+		lineageTag: d6297c3a-2072-46bc-80e4-451ba5b6df04
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = Description
+
+	/// Average elapsed calendar hours from incident opening to resolution for eligible resolved or closed incidents. Uses the resolution date and respects date, team, and priority filters. Includes records with flagged resolution timestamp anomalies under the current PoC rules.
+	measure 'MTTR (hours)' =
+			
+			CALCULATE(
+			    AVERAGE(fact_incident[resolution_hours]),
+			    fact_incident[is_resolved] = TRUE(),
+			    USERELATIONSHIP(
+			        fact_incident[resolved_date_key],
+			        dim_date[date_key]
+			    )
+			)
+		formatString: 0.0
+		displayFolder: KPIs
+		lineageTag: 7e4e4caa-86b5-48c3-b848-e05bdf9ed0da
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = FormatString
+
+		changedProperty = Description
+
+	/// Percentage of SLA-eligible resolved incidents whose elapsed resolution hours exceed their priority-specific SLA target. Uses the resolution date and respects date, team, and priority filters. Returns blank when no eligible incidents exist. Uses simplified calendar-hour SLA targets and retains flagged resolution timestamp anomalies under the current PoC rules.
+	measure 'SLA Breach %' =
+			
+			VAR Eligible =
+			    CALCULATE(
+			        COUNTROWS(fact_incident),
+			        fact_incident[is_sla_eligible] = TRUE(),
+			        USERELATIONSHIP(
+			            fact_incident[resolved_date_key],
+			            dim_date[date_key]
+			        )
+			    )
+			
+			VAR Breached =
+			    CALCULATE(
+			        COUNTROWS(fact_incident),
+			        fact_incident[is_sla_breached] = TRUE(),
+			        USERELATIONSHIP(
+			            fact_incident[resolved_date_key],
+			            dim_date[date_key]
+			        )
+			    )
+			
+			RETURN
+			    DIVIDE(
+			        COALESCE(Breached, 0),
+			        Eligible
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: KPIs
+		lineageTag: 4b27d10b-c7a3-4d12-ae76-9d7303af9f86
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = Description
+
+		changedProperty = DisplayFolder
+
+	/// Displays the latest incident processing timestamp in Toronto Eastern Time, accounting for current daylight saving time rules. Ignores report filters while respecting row-level security. Indicates data freshness rather than the exact pipeline completion time.
+	measure 'Data As Of (ET)' =
+			
+			
+			// Retrieve the latest loading timestamp.
+			// Ignore report filters while preserving RLS.
+			VAR LastLoadUTC =
+			    CALCULATE(
+			        MAX(fact_incident[_loaded_at_utc]),
+			        REMOVEFILTERS()
+			    )
+			
+			// Identify the year of the loading timestamp.
+			VAR LoadYear =
+			    YEAR(LastLoadUTC)
+			
+			// Find the first day of March.
+			VAR MarchFirst =
+			    DATE(LoadYear, 3, 1)
+			
+			// DST starts on the second Sunday of March.
+			// 2:00 AM EST corresponds to 7:00 AM UTC.
+			VAR DSTStartUTC =
+			    MarchFirst
+			    + MOD(1 - WEEKDAY(MarchFirst, 1), 7)
+			    + 7
+			    + TIME(7, 0, 0)
+			
+			// Find the first day of November.
+			VAR NovemberFirst =
+			    DATE(LoadYear, 11, 1)
+			
+			// DST ends on the first Sunday of November.
+			// 2:00 AM EDT corresponds to 6:00 AM UTC.
+			VAR DSTEndUTC =
+			    NovemberFirst
+			    + MOD(1 - WEEKDAY(NovemberFirst, 1), 7)
+			    + TIME(6, 0, 0)
+			
+			// Determine whether daylight saving time applies.
+			VAR IsDST =
+			    LastLoadUTC >= DSTStartUTC
+			        && LastLoadUTC < DSTEndUTC
+			
+			// Toronto uses UTC-4 in summer and UTC-5 in winter.
+			VAR OffsetHours =
+			    IF(IsDST, -4, -5)
+			
+			// Convert UTC to Eastern Time.
+			VAR LastLoadET =
+			    LastLoadUTC + OffsetHours / 24
+			
+			RETURN
+			    IF(
+			        ISBLANK(LastLoadUTC),
+			        "No data available",
+			        FORMAT(LastLoadET, "yyyy-mm-dd hh:nn")
+			            & " ET"
+			    )
+		displayFolder: Metadata
+		lineageTag: 84441026-04a8-426a-bfde-1174dc7162ed
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = Description
+
+	/// Counts security mapping records visible to the current authenticated user under dynamic row-level security. Intended for administrative troubleshooting and security validation, not business reporting. Returns zero when no authorized mapping exists.
+	measure 'Visible Security Mappings' =
+			
+			
+			// Count security mapping records visible
+			// under the current authenticated user context.
+			// Return zero when no authorized mapping exists.
+			
+			COALESCE(
+			    COUNTROWS(security_team_map),
+			    0
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Diagnostics
+		lineageTag: 367709d1-041b-4d19-81a6-98b0de97573f
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = IsHidden
+
+		changedProperty = Description
+
+	/// Counts SLA-eligible incidents within the selected resolution-date period, respecting the current user's security restrictions.
+	measure 'SLA Eligible Incidents' = ```
+			
+			
+			// Count incidents eligible for SLA calculation.
+			// Apply the selected period to the resolution date.
+			// Return zero when no eligible incidents exist.
+			
+			CALCULATE(
+			    COUNTROWS(fact_incident),
+			    fact_incident[is_sla_eligible] = TRUE(),
+			    USERELATIONSHIP(
+			        fact_incident[resolved_date_key],
+			        dim_date[date_key]
+			    )
+			) + 0
+			
+			```
+		formatString: 0
+		displayFolder: KPIs
+		lineageTag: 45a137ad-a328-4efd-b3ce-10a409afc684
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = Description
+
+	column sys_id
+		dataType: string
+		lineageTag: 79c81675-99ec-4f93-8e5b-17a67348ab07
+		sourceLineageTag: sys_id
+		summarizeBy: none
+		sourceColumn: sys_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column number
+		dataType: string
+		lineageTag: 164af45c-382a-48f1-8105-d71fabc82553
+		sourceLineageTag: number
+		summarizeBy: none
+		sourceColumn: number
+
+		annotation SummarizationSetBy = Automatic
+
+	column team_key
+		dataType: string
+		isHidden
+		lineageTag: 0f25b450-84d4-40e7-aa1b-d054f840ba12
+		sourceLineageTag: team_key
+		summarizeBy: none
+		sourceColumn: team_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b5816348-c953-43cf-bbd4-5147ee20240b
+		sourceLineageTag: priority_key
+		summarizeBy: none
+		sourceColumn: priority_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e2cbe99e-536a-4be2-a70c-3dc8141f1ce0
+		sourceLineageTag: opened_date_key
+		summarizeBy: none
+		sourceColumn: opened_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolved_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c417831-de0d-4ba3-a158-de1d8855613f
+		sourceLineageTag: resolved_date_key
+		summarizeBy: none
+		sourceColumn: resolved_date_key
+
+		changedProperty = SummarizeBy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column opened_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6b5186dc-fddf-4bec-8964-5aee60d5064f
+		sourceLineageTag: opened_at_utc
+		summarizeBy: none
+		sourceColumn: opened_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolved_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4d8c376c-850a-4e23-9416-ca30ebbf973a
+		sourceLineageTag: resolved_at_utc
+		summarizeBy: none
+		sourceColumn: resolved_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column closed_at_utc
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: f7d3d8f0-2e97-499a-af6d-ef0e79603504
+		sourceLineageTag: closed_at_utc
+		summarizeBy: none
+		sourceColumn: closed_at_utc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_code
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c93c359c-e04b-41b4-9485-72fd07ee7885
+		sourceLineageTag: state_code
+		summarizeBy: none
+		sourceColumn: state_code
+
+		changedProperty = SummarizeBy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column state_name
+		dataType: string
+		lineageTag: e7dbb10f-3a2b-444f-95b5-69eac8691c77
+		sourceLineageTag: state_name
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: eb759b7a-42d9-461e-86b5-8a0f49045f22
+		sourceLineageTag: category_name
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_kpi_eligible
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f9536205-8972-4b45-bd92-49295992f261
+		sourceLineageTag: is_kpi_eligible
+		summarizeBy: none
+		sourceColumn: is_kpi_eligible
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_open
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: dce37c31-ccaa-4888-a608-593db6fdf366
+		sourceLineageTag: is_open
+		summarizeBy: none
+		sourceColumn: is_open
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_resolved_state
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 28111149-dd0e-4582-995b-2fd7169007c4
+		sourceLineageTag: has_resolved_state
+		summarizeBy: none
+		sourceColumn: has_resolved_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_resolved
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ea9fff60-f096-4790-a782-826bb87440a8
+		sourceLineageTag: is_resolved
+		summarizeBy: none
+		sourceColumn: is_resolved
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_sla_eligible
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c0b546e0-c39b-4cb8-bcf1-56dc58dd19b3
+		sourceLineageTag: is_sla_eligible
+		summarizeBy: none
+		sourceColumn: is_sla_eligible
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolution_hours
+		dataType: double
+		isHidden
+		lineageTag: c6ab72f4-390d-4435-b420-c8747ff70ab4
+		sourceLineageTag: resolution_hours
+		summarizeBy: none
+		sourceColumn: resolution_hours
+
+		changedProperty = SummarizeBy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sla_target_hours
+		dataType: double
+		isHidden
+		lineageTag: 94f0afe4-d0be-4005-bedf-69afb912b22e
+		sourceLineageTag: sla_target_hours
+		summarizeBy: none
+		sourceColumn: sla_target_hours
+
+		changedProperty = SummarizeBy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_sla_breached
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: cef70978-4f2d-455c-9d6f-ed522e5fb521
+		sourceLineageTag: is_sla_breached
+		summarizeBy: none
+		sourceColumn: is_sla_breached
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_negative_duration
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 174d0b45-b093-4775-87cf-1f4a8b47cc48
+		sourceLineageTag: has_negative_duration
+		summarizeBy: none
+		sourceColumn: has_negative_duration
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_suspect_resolution
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b16dfdff-b4ba-46db-bc34-f496d235a5ef
+		sourceLineageTag: dq_suspect_resolution
+		summarizeBy: none
+		sourceColumn: dq_suspect_resolution
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_open_with_close_date
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 26d391b1-7b85-4452-9be4-bec72f5bcd13
+		sourceLineageTag: dq_open_with_close_date
+		summarizeBy: none
+		sourceColumn: dq_open_with_close_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column _loaded_at_utc
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 71722aee-8b0f-4ce2-9d8a-e641914153c0
+		sourceLineageTag: _loaded_at_utc
+		summarizeBy: none
+		sourceColumn: _loaded_at_utc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_incident = entity
+		mode: directLake
+		source
+			entityName: fact_incident
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_servicedesk'
+

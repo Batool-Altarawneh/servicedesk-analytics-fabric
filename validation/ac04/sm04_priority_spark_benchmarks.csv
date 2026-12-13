@@ -1,0 +1,6 @@
+priority_key,priority_name,sla_target_hours,total_incidents,open_incidents,incidents_created,resolved_incidents,mttr_hours,sla_eligible,sla_breached,sla_breach_pct
+1,1 - Critical,4.0,27,17,27,10,2212.66,10,10,100.0
+2,2 - High,8.0,4,4,4,0,,0,0,
+3,3 - Moderate,72.0,12,7,12,5,408.79,5,1,20.0
+4,4 - Low,120.0,5,3,5,2,2108.19,2,2,100.0
+5,5 - Planning,,19,9,19,10,1993.27,0,0,

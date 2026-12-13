@@ -1,0 +1,15 @@
+role 'Team Lead'
+	modelPermission: read
+
+	tablePermission security_team_map = [user_email] = LOWER(USERPRINCIPALNAME())
+
+	tablePermission dim_team =
+			[team_key] IN
+			    CALCULATETABLE(
+			        VALUES(security_team_map[team_key]),
+			        security_team_map[user_email]
+			            = LOWER(USERPRINCIPALNAME())
+			    )
+
+	annotation PBI_Id = 71bb870caf9e4967813fe6ca730e39e5
+

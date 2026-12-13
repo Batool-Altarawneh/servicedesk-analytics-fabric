@@ -1,0 +1,50 @@
+table security_team_map
+	isHidden
+	lineageTag: 1ff11f75-7306-4b74-991a-e4ecbdafd9be
+	sourceLineageTag: [dbo].[security_team_map]
+
+	column user_email
+		dataType: string
+		isHidden
+		lineageTag: 2cf01849-d867-41f2-8a42-1082b7f9ab05
+		sourceLineageTag: user_email
+		summarizeBy: none
+		sourceColumn: user_email
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column team_key
+		dataType: string
+		isHidden
+		lineageTag: 2d7acc0c-28f3-45dc-8b02-4a2796b84577
+		sourceLineageTag: team_key
+		summarizeBy: none
+		sourceColumn: team_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column team_name
+		dataType: string
+		isHidden
+		lineageTag: 7fcc3a8e-5b2e-445f-88c1-4883c201ed51
+		sourceLineageTag: team_name
+		summarizeBy: none
+		sourceColumn: team_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition security_team_map = entity
+		mode: directLake
+		source
+			entityName: security_team_map
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_servicedesk'
+
+	changedProperty = IsHidden
+

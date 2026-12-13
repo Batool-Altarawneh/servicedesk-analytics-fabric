@@ -1,0 +1,16 @@
+// Reconstructed reference query; original session source unavailable. Re-run before treating as verified.
+// Expected on December 12 PoC snapshot: 7,7,8,0,0,0 (VALUES count may differ after engine/model changes).
+// Read-only. Run as model owner in DAX Query View.
+
+EVALUATE
+VAR PhysicalKeys = DISTINCT(dim_team[team_key])
+VAR FactKeys = DISTINCT(fact_incident[team_key])
+VAR UnmatchedKeys = EXCEPT(FactKeys, PhysicalKeys)
+RETURN ROW(
+    "Dimension Rows", COUNTROWS(dim_team),
+    "Distinct Team Keys", COUNTROWS(PhysicalKeys),
+    "VALUES Team Keys", COUNTROWS(VALUES(dim_team[team_key])),
+    "Physical Blank Team Keys", COALESCE(COUNTROWS(FILTER(PhysicalKeys, ISBLANK(dim_team[team_key]) || dim_team[team_key] = "")), 0),
+    "Null or Empty Fact Keys", COALESCE(COUNTROWS(FILTER(fact_incident, ISBLANK(fact_incident[team_key]) || fact_incident[team_key] = "")),0),
+    "Unmatched Fact Keys", COALESCE(COUNTROWS(UnmatchedKeys),0)
+)

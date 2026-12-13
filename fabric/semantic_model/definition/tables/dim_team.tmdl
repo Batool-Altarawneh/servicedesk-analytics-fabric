@@ -1,0 +1,32 @@
+table dim_team
+	lineageTag: 15a0e53b-6e6b-41fa-88ec-609f2ce27bea
+	sourceLineageTag: [dbo].[dim_team]
+
+	column team_key
+		dataType: string
+		isHidden
+		lineageTag: 9e65385d-404d-4539-858b-2966ac0b0d70
+		sourceLineageTag: team_key
+		summarizeBy: none
+		sourceColumn: team_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column team_name
+		dataType: string
+		lineageTag: 76e814ce-6ed3-44c2-8b2d-0f17330266ba
+		sourceLineageTag: team_name
+		summarizeBy: none
+		sourceColumn: team_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_team = entity
+		mode: directLake
+		source
+			entityName: dim_team
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_servicedesk'
+

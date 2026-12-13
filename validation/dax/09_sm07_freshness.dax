@@ -1,0 +1,9 @@
+// Reconstructed reference query; original session source unavailable. Re-run before treating as verified.
+// Expected on December 12 PoC snapshot: Compare against Spark timestamp at minute precision. Companion query, not an exact historical export.
+// Read-only. Run as model owner in DAX Query View.
+
+EVALUATE
+ROW(
+    "Latest Load UTC", MAX(fact_incident[_loaded_at_utc]),
+    "Data As Of ET", [Data As Of (ET)]
+)

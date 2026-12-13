@@ -1,0 +1,6 @@
+test_id,team_name,priority_key,start_date_key,end_date_key,open_incidents,incidents_created,resolved_incidents,mttr_hours,sla_eligible,sla_breached,sla_breach_pct
+CF-01,Network,3,20260601,20260630,0,0,0,,0,0,
+CF-02,Service Desk,1,20260601,20260630,3,0,3,2093.11,3,3,100.0
+CF-03,Unassigned,5,20260301,20260331,7,2,0,,0,0,
+CF-04,Hardware,1,20261201,20261231,2,0,0,,0,0,
+CF-05,Network,3,,,0,1,1,30.39,1,0,0.0

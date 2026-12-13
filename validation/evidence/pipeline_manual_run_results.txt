@@ -1,0 +1,37 @@
+============================================================
+FINAL TABLE PUBLICATION
+============================================================
+Publishing bronze_incident...
+bronze_incident: write completed.
+Publishing dim_priority...
+dim_priority: write completed.
+Publishing dim_team...
+dim_team: write completed.
+Publishing dim_date...
+dim_date: write completed.
+Publishing fact_incident...
+fact_incident: write completed.
+Publishing security_team_map...
+security_team_map: write completed.
+============================================================
+POST-PUBLICATION VALIDATION
+============================================================
+bronze_incident          : 67 rows -> PASS
+dim_priority             : 5 rows -> PASS
+dim_team                 : 7 rows -> PASS
+dim_date                 : 4133 rows -> PASS
+fact_incident            : 67 rows -> PASS
+security_team_map        : 1 rows -> PASS
+============================================================
+TRANSFORMATION COMPLETED SUCCESSFULLY
+============================================================
+AC-01 Completeness: PASS
+AC-02 Pagination: PASS
+AC-03 Data-layer integrity: PASS
+Published tables: 6
+Published fact records: 67
+Published fact columns: 24
+Suspect resolution incidents: 20
+Open incidents with closure dates: 8
+All post-publication checks passed.
+Detailed assessment is available separately through nb_dq_profile.

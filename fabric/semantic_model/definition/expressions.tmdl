@@ -1,0 +1,11 @@
+expression 'DirectLake - lh_servicedesk' =
+		let
+		    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/WORKSPACE_ID_PLACEHOLDER/LAKEHOUSE_ID_PLACEHOLDER", [HierarchicalNavigation=true])
+		in
+		    Source
+	lineageTag: 78117206-aa25-449d-9abc-1ee86a8eb25d
+
+	annotation PBI_IncludeFutureArtifacts = False
+
+	annotation PBI_RemovedChildren = [{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[bronze_incident]"}},"objectType":"Table"}]
+

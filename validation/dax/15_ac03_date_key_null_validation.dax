@@ -1,0 +1,23 @@
+// Recorded query logic (conversation; formatting may differ).
+// Expected on December 12 PoC snapshot: 67,0,40,0,0,0.
+// Read-only. Run as model owner in DAX Query View.
+
+EVALUATE
+ROW(
+    "Total Incidents", COUNTROWS(fact_incident),
+    "Blank Opening Date Keys",
+        COALESCE(COUNTROWS(FILTER(fact_incident,
+            ISBLANK(fact_incident[opened_date_key]))), 0),
+    "Blank Resolution Date Keys",
+        COALESCE(COUNTROWS(FILTER(fact_incident,
+            ISBLANK(fact_incident[resolved_date_key]))), 0),
+    "Opening Timestamp Without Date Key",
+        COALESCE(COUNTROWS(FILTER(fact_incident,
+            NOT ISBLANK(fact_incident[opened_at_utc]) && ISBLANK(fact_incident[opened_date_key]))), 0),
+    "Resolution Timestamp Without Date Key",
+        COALESCE(COUNTROWS(FILTER(fact_incident,
+            NOT ISBLANK(fact_incident[resolved_at_utc]) && ISBLANK(fact_incident[resolved_date_key]))), 0),
+    "Resolved State Without Resolution Date Key",
+        COALESCE(COUNTROWS(FILTER(fact_incident,
+            fact_incident[has_resolved_state] = TRUE() && ISBLANK(fact_incident[resolved_date_key]))), 0)
+)

@@ -1,0 +1,15 @@
+Evidence source: user-provided Fabric output transcribed from chat; not a native Fabric log export.
+
+Raw incidents available: 67
+============================================================
+AC-04 INDEPENDENT DATA-LAYER VALIDATION
+============================================================
+Test incidents: 10
+Total field-level checks: 110
+Passed checks: 110
+Failed checks: 0
+Failed test cases: 0
+Independent data-layer validation: PASS
+Semantic model validation: PENDING
+AC-04 overall status: IN PROGRESS
+No Delta tables were modified.
